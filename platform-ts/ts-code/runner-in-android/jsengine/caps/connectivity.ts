@@ -44,16 +44,16 @@ export function makeConnectivity(connectivityEvents: Promise<Core['connectivityE
 			),
 			inbox$
 			.pipe(
-				mergeMap(async ({ service, type, ping, error, slowSocket, socketClosed }) => ({
+				mergeMap(async ({ service, type, pingDuration, error }) => ({
 					isOnline: await boolIsOnline(),
-					wsEvent: { service, type, ping, error, slowSocket, socketClosed }
+					wsEvent: { service, type, pingDuration, error  }
 				}))
 			),
 			storage$
 			.pipe(
-				mergeMap(async ({ service, type, ping, error, slowSocket, socketClosed }) => ({
+				mergeMap(async ({ service, type, pingDuration, error }) => ({
 					isOnline: await boolIsOnline(),
-					wsEvent: { service, type, ping, error, slowSocket, socketClosed }
+					wsEvent: { service, type, pingDuration, error }
 				}))
 			)
     )

@@ -17,7 +17,7 @@
 import { Caller, CoreSideServices, ExposedObj, exposeFileService, exposeFSService, FileMsg, FSMsg, callerSideJSONWrap as jsonCall, serviceSideJSONWrap as jsonSrv, makeFileCaller, makeFSCaller } from 'core-3nweb-client-lib/build/ipc';
 import { file as filePb } from '../../../protos/file.proto';
 import { fs as fsPb } from '../../../protos/fs.proto';
-import { ProtoType } from 'core-3nweb-client-lib/build/lib-client/protobuf-type';
+import { ProtoType } from 'core-3nweb-client-lib/build/lib-common/protobuf-type';
 
 type DeviceFiles = NonNullable<web3n.shell.ShellCAPs['deviceFiles']>;
 

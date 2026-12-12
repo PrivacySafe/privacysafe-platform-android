@@ -84,7 +84,7 @@ private fun makeCommonInjectedFns(): Array<InjectedFn> {
 }
 
 fun makeCoreInjectedFns(
-	fns: FnsForCoreInJS, torProxy: TorProxy, coreFns: () -> CallsIntoCore, basePath: Path,
+	fns: FnsForCoreInJS, torProxy: TorProxy?, coreFns: () -> CallsIntoCore, basePath: Path,
 	ctx: Context, cryptoExec: Executor, notifications: Notifications
 ): Array<InjectedFn> {
 	val descriptors = FileDescriptors(basePath)

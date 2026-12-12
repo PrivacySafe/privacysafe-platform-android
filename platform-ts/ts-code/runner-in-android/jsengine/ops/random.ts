@@ -15,7 +15,7 @@
  this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { AsyncRNG } from "core-3nweb-client-lib/build/lib-common/rng-def";
+import { AsyncRNG } from "core-3nweb-client-lib/build/lib-common/crypto/rng-def";
 import { wrapFnOnAndroidSide } from "../runtime-ipc-via-ports";
 import { random_op as pb } from '../../protos/random-op.proto';
 import { ProtoType } from "../../../platform/lib-common/protobuf-msg";

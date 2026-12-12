@@ -20,8 +20,8 @@ import { mergeMap } from "rxjs/operators";
 import { appChannels, channelLatestVersion, listAppVersionPacks, getJson, makeAppDownloadExc } from "./download-resources";
 import { toRxObserver } from "../../../lib-common/utils-for-observables";
 import type { SystemPlaces } from "../system-places";
-import { NetClient, RequestFn } from "core-3nweb-client-lib/build/lib-client/request-utils";
-import { ServiceLocator } from "core-3nweb-client-lib/build/lib-client/networks";
+import { NetClient } from "core-3nweb-client-lib/build/lib-common/service-clients/request-utils";
+import { ServiceLocator } from "core-3nweb-client-lib/build/lib-common/service-clients/networks";
 
 type DownloadProgress = web3n.system.apps.DownloadProgress;
 type Observer<T> = web3n.Observer<T>;

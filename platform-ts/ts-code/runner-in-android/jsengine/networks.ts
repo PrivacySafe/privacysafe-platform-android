@@ -16,9 +16,9 @@
 */
 
 import { dohAt } from 'core-3nweb-client-lib';
-import { DnsResolver, wrapNetworkFns } from 'core-3nweb-client-lib/build/lib-client/networks';
+import { DnsResolver, wrapNetworkFns } from 'core-3nweb-client-lib/build/lib-common/service-clients/networks';
 import { dohURLs } from './confs';
-import { OpenServiceEventsSource, RequestFn } from 'core-3nweb-client-lib/build/lib-client/request-utils';
+import { OpenServiceEventsSource, RequestFn } from 'core-3nweb-client-lib/build/lib-common/service-clients/request-utils';
 import { exposeToAndroidWSEventSink, makeRequestFromAndroid } from './ops/request';
 
 type Networks = web3n.system.networks.Networks;
@@ -177,10 +177,12 @@ export function makeNetworksParts() {
 			openServiceEventsSource: dnsAndIPNet.openServiceEventsSource,
 			naming: dnsAndIPNet.namingFns
 		},
-		onion: {
-			requests: onionNet.requests,
-			openServiceEventsSource: onionNet.openServiceEventsSource,
-		}
+		// XXX commented out on report of failing on some GrapheneOS installations, with error about bad name inside
+		//     guardian's library process.
+		// onion: {
+		// 	requests: onionNet.requests,
+		// 	openServiceEventsSource: onionNet.openServiceEventsSource,
+		// }
 	});
 
 	return {

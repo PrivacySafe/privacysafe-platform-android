@@ -21,7 +21,7 @@ import type { Logging } from "./confs";
 import type { AppSetter, Component, Service } from "./apps";
 import type { SystemPlaces } from "../caps/system/system-places";
 import type { AppDownloader } from "../caps/system/apps-downloader";
-import type { AsyncRNG } from "core-3nweb-client-lib/build/lib-common/rng-def";
+import type { AsyncRNG } from "core-3nweb-client-lib/build/lib-common/crypto/rng-def";
 
 export interface SignupParamsViaURL {
 	signupUrl: string;
@@ -104,6 +104,8 @@ export interface PlatformResources {
 	sysFilesOnDevice: () => Promise<FSItem>;
 
 	getServiceForCAP?: (caller: Component, capName: string) => Promise<Service>;
+
+	platformVersion: string;
 
 }
 

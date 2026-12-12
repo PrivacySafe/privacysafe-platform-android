@@ -15,7 +15,7 @@
  this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { RequestFn, Reply, RequestOpts, Headers, ContentType, NetClient, OpenServiceEventsSource, ServiceEventsSource, ConnectionStatus } from "core-3nweb-client-lib/build/lib-client/request-utils";
+import type { RequestFn, Reply, RequestOpts, Headers, ContentType, NetClient, OpenServiceEventsSource, ConnectionStatus } from "core-3nweb-client-lib/build/lib-common/service-clients/request-utils";
 import type { Envelope } from "core-3nweb-client-lib/build/lib-common/ipc/generic-ipc";
 import { fnsForAndroid, openBinaryMsgPort, utf8StringFromBytes, wrapFnOnAndroidSide } from "../runtime-ipc-via-ports";
 import { share, Subject } from "rxjs";
@@ -156,14 +156,6 @@ async function requestFromAndroid<T>(
   );
 }
 
-function makeHeaders(headers: { [h:string]: string; }): Headers {
-	return {
-		get(name: string): string|undefined {
-			return headers[name.toLowerCase()];
-		}
-	};
-}
-
 const wsOpenFn = wrapFnOnAndroidSide('ws_open');
 interface OpenWSArgs { netId: string; url: string; sessionId: string; }
 const openWSArgsType = ProtoType.for<OpenWSArgs>(pb.OpenWSArgs);
@@ -202,7 +194,7 @@ interface WebSocketEvent {
 type WSEventSink = {
   msgs: Subject<Envelope>;
   close: () => void;
-} & Pick<ReturnType<typeof makeHeartbeat>, 'healthyBeat' | 'otherBeat'>;
+};
 
 const sinksForEventsFromWSOnAndroid = new Map<number, WSEventSink>();
 
@@ -211,29 +203,24 @@ async function absorbWebSocketEvent({ socketId, event, msg, code, reason }: WebS
   if (!sink) {
     return;
   }
-  const { msgs, healthyBeat, otherBeat, close } = sink;
+  const { msgs, close } = sink;
   try {
     if (event === 'msg') {
       msgs.next(JSON.parse(msg!));
-      healthyBeat();
     } else if (event === 'pong') {
-      healthyBeat();
     } else if (event === 'closed') {
-      otherBeat('disconnected', { socketClosed: true }, true);
       msgs.error(makeWSException({
         socketClosed: true,
       }));
       close();
     } else if (event === 'failed') {
       if (code === 1000) {
-        otherBeat('disconnected', { socketClosed: true }, true);
         msgs.error(makeWSException({
           socketClosed: true,
         }));
         close();
       } else {
         const cause = { error: { code, reason }, socketClosed: true as true };
-        otherBeat('disconnected', cause, true);
         msgs.error(makeWSException({
           socketClosed: true,
           cause
@@ -242,7 +229,6 @@ async function absorbWebSocketEvent({ socketId, event, msg, code, reason }: WebS
       }
     }
   } catch (err) {
-    otherBeat('disconnected', { error: err, socketClosed: true }, true);
     msgs.error(makeWSException({ cause: err }));
     close();
   }
@@ -259,7 +245,7 @@ export function exposeToAndroidWSEventSink() {
 async function openServiceEventsSource(netId: string, req: RequestOpts): ReturnType<OpenServiceEventsSource> {
   const { status, socketId } = await openWSOnAndroidSide(netId, req.url!, req.sessionId!);
   if (status !== 200) {
-    return { status, data: undefined as any };
+    return { status, comm: undefined as any };
   } else if (!socketId) {
     throw new Error(`Missing socket id, while status is 200`);
   }
@@ -268,53 +254,27 @@ async function openServiceEventsSource(netId: string, req: RequestOpts): ReturnT
   //       when pongs ain't coming back from server. So, we ask/ping Android side, if socket is open, and it
   //       works around OkHttp api shape.
 
-  function pingWSOnAndroid() {
-    try {
-      callWSOnAndroidSide(socketId!, 'ping');
-    } catch (err) {
-      msgs.error(makeWSException({
-        socketClosed: true,
-        cause: err
-      }));
-      otherBeat('disconnected', { error: err }, true);
-      close();
-    }
-  }
-
   function close() {
     sinksForEventsFromWSOnAndroid.delete(socketId!);
-    clearInterval(pingRepeat);
     callWSOnAndroidSide(socketId!, 'close');
   }
 
-  const pingRepeat = setInterval(pingWSOnAndroid, 10000);
-
   const msgs = new Subject<Envelope>();
-	const { heartbeat, healthyBeat, otherBeat } = makeHeartbeat(req.url!);
-  sinksForEventsFromWSOnAndroid.set(socketId, { msgs, healthyBeat, otherBeat, close });
-  const srvEvents: ServiceEventsSource = {
-
-    comm: {
-      postMessage: m => {
-        callWSOnAndroidSide(socketId, 'msg', JSON.stringify(m));
-      },
-      subscribe: obs => {
-        const sub = msgs.subscribe(obs);
-        return () => {
-          sub.unsubscribe();
-          close();
-        };
-      }
+  sinksForEventsFromWSOnAndroid.set(socketId, { msgs, close });
+  const comm: Awaited<ReturnType<OpenServiceEventsSource>>['comm'] = {
+    postMessage: m => {
+      callWSOnAndroidSide(socketId, 'msg', JSON.stringify(m));
     },
-
-    watch: obs => {
-      const sub = heartbeat.subscribe(obs);
-      return () => sub.unsubscribe();
+    subscribe: obs => {
+      const sub = msgs.subscribe(obs);
+      return () => {
+        sub.unsubscribe();
+        close();
+      };
     }
-
   };
 
-  return { status, data: srvEvents };
+  return { status, comm };
 }
 
 export interface WSException extends web3n.RuntimeException {
@@ -325,38 +285,4 @@ export interface WSException extends web3n.RuntimeException {
 
 export function makeWSException(params: Partial<WSException>, flags?: Partial<WSException>): WSException {
 	return makeRuntimeException('websocket', params, flags ?? {});
-}
-
-function makeHeartbeat(url: string) {
-
-	const status = new Subject<ConnectionStatus>();
-
-	let lastInfo = Date.now();
-
-	function healthyBeat(): void {
-		const now = Date.now();
-		status.next({
-			type: 'heartbeat',
-			url,
-			ping: now - lastInfo
-		});
-		lastInfo = now;
-	}
-
-	function otherBeat(type: ConnectionStatus['type'], params: Partial<ConnectionStatus>, end = false): void {
-		status.next({
-			type,
-			url,
-			...params				
-		});
-		if (end) {
-			status.complete();
-		}
-	}
-
-	return {
-		heartbeat: status.asObservable().pipe(share()),
-		healthyBeat,
-		otherBeat
-	};
 }

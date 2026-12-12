@@ -84,7 +84,8 @@ export class CoreDriver {
 			this.r.makeServiceLocator,
 			this.r.sysFilesOnDevice,
 			this.r.makeCryptor,
-			this.r.random
+			this.r.random,
+			this.r.platformVersion
 		);
 		this.rpcClientSide = makeClientSideConnector(getService);
 		this.userNotifications = this.r.caps.shell.makeNotifications?.(

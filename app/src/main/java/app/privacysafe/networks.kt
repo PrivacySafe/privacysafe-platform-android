@@ -52,7 +52,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration.Companion.seconds
 
 fun makeNetworksParts(
-	torProxy: TorProxy, coreFns: () -> CallsIntoCore.WebSocketFns
+	torProxy: TorProxy?, coreFns: () -> CallsIntoCore.WebSocketFns
 ): Pair<GetNetClient, WebSockets> {
 
 	var regular = makeClientForRegularNetwork()
@@ -62,29 +62,29 @@ fun makeNetworksParts(
 	val getNetClient: GetNetClient = suspend { netId, url ->
 		when (netId) {
 			REGULAR_NET_ID -> regular
-			ONION_NET_ID -> {
-				if (onion != null) {
-					onion!!
-				} else if (onionDeferred != null) {
-					onionDeferred!!.await()
-				} else {
-					onionDeferred = CompletableDeferred()
-					try {
-						if (!torProxy.isStarted) {
-							torProxy.startService()
-							torProxy.whenConnected()
-						}
-						onion = makeClientProxyingRegularNetwork("localhost", torProxy.socksPort!!)
-						onionDeferred!!.complete(onion)
-						onion
-					} catch (err: Throwable) {
-						onionDeferred!!.completeExceptionally(err)
-						throw err
-					} finally {
-						onionDeferred = null
-					}
-				}
-			}
+//			ONION_NET_ID -> {
+//				if (onion != null) {
+//					onion!!
+//				} else if (onionDeferred != null) {
+//					onionDeferred!!.await()
+//				} else {
+//					onionDeferred = CompletableDeferred()
+//					try {
+//						if (!torProxy.isStarted) {
+//							torProxy.startService()
+//							torProxy.whenConnected()
+//						}
+//						onion = makeClientProxyingRegularNetwork("localhost", torProxy.socksPort!!)
+//						onionDeferred!!.complete(onion)
+//						onion
+//					} catch (err: Throwable) {
+//						onionDeferred!!.completeExceptionally(err)
+//						throw err
+//					} finally {
+//						onionDeferred = null
+//					}
+//				}
+//			}
 			else -> throw Error("$netId is unknown")
 		}
 	}

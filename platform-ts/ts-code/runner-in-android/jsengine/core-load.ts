@@ -54,7 +54,7 @@ import { makeMountsCAP } from "./caps/shell/mounts";
     return (hashing.sha512.hash(bytes) as any).toBase64();
   }
 
-  function makePlatformResources(logging: Logging): {
+  function makePlatformResources(logging: Logging, platformVersion: string): {
     r: PlatformResources;
     exposeFnsToAndroid: () => void;
    } {
@@ -103,7 +103,8 @@ import { makeMountsCAP } from "./caps/shell/mounts";
         showSystemErrorBox,
         getServiceForCAP: undefined,
         getSytemFormFactor: deviceFormFactor,
-        sysFilesOnDevice
+        sysFilesOnDevice,
+        platformVersion
       },
       exposeFnsToAndroid: () => {
         exposeNetworkFnsToAndroid();
@@ -120,10 +121,10 @@ import { makeMountsCAP } from "./caps/shell/mounts";
     fnsForAndroid.removeFn(init);
 
     const utilDir = appDirs(dataDir).getUtilFS();
-    const logging = loggerToFileAndConsole(utilDir);
+    const logging = loggerToFileAndConsole(utilDir, platformVersion);
 
     const connectors = new ConnectorsAndComponents();
-    const { r, exposeFnsToAndroid } = makePlatformResources(logging);
+    const { r, exposeFnsToAndroid } = makePlatformResources(logging, platformVersion);
 
     const initProc = new InitProc(
       makeCoreDriver,

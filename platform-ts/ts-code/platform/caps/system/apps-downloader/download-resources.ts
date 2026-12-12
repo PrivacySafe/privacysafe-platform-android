@@ -17,7 +17,7 @@
 
 import { makeRuntimeException } from "../../../lib-common/exceptions/runtime";
 import { assert } from "../../../lib-common/assert";
-import { NetClient } from "core-3nweb-client-lib/build/lib-client/request-utils";
+import { NetClient } from "core-3nweb-client-lib/build/lib-common/service-clients/request-utils";
 
 type AppDistributionList = web3n.system.apps.AppDistributionList;
 type DistChannels = web3n.system.apps.DistChannels;

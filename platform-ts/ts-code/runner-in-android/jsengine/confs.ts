@@ -18,7 +18,7 @@
 import { makeLogger } from "core-3nweb-client-lib";
 import type { Logging } from "../../platform/inject-defs/confs";
 import { stringifyErr } from "../../platform/lib-common/exceptions/error";
-import { makeFSCollection } from "core-3nweb-client-lib/build/lib-client/fs-utils/fs-collection";
+import { makeFSCollection } from "core-3nweb-client-lib/build/lib-common/fs-utils/fs-collection";
 
 export const LAUNCHER_APP_DOMAIN = "launcher.app.privacysafe.io";
 export const STARTUP_APP_DOMAIN = "startup.app.privacysafe.io";
@@ -40,8 +40,8 @@ export const BUNDLED_APP_PACKS = [
 
 export const DATA_DIR_NAME = "PrivacySafe";
 
-export function loggerToFileAndConsole(utilDir: string): Logging {
-	const loggerToFile = makeLogger(utilDir);
+export function loggerToFileAndConsole(utilDir: string, platformVersion: string): Logging {
+	const loggerToFile = makeLogger(utilDir, platformVersion);
 	return {
 		appLog: loggerToFile.appLog,
 		logError: async (err, msg) => {

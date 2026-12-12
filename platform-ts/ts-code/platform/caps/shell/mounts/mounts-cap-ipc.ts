@@ -18,7 +18,7 @@
 import { Caller, CoreSideServices, ExposedObj, FileMsg, FSMsg, callerSideJSONWrap as jsonCall, serviceSideJSONWrap as jsonSrv } from 'core-3nweb-client-lib/build/ipc';
 import { file as filePb } from '../../../protos/file.proto';
 import { fs as fsPb } from '../../../protos/fs.proto';
-import { ProtoType } from 'core-3nweb-client-lib/build/lib-client/protobuf-type';
+import { ProtoType } from 'core-3nweb-client-lib/build/lib-common/protobuf-type';
 
 type MountsInOS = NonNullable<web3n.shell.ShellCAPs['mounts']>;
 

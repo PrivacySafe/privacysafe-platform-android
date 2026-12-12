@@ -80,7 +80,11 @@ class JSRunner(
 
 	private val components = Components()
 
-	private val torProxy = TorProxy(ctx)
+	// TODO commented out on report of failing on some GrapheneOS installations, with error about bad name inside
+	//      guardian's library process.
+	//      Does this constructor starts the process? If so, we may need to init it only when someone tries to
+	//      connect to host in onion-verse.
+	private val torProxy = null // TorProxy(ctx)
 
 	init {
 		ctx.migrateDataIfAnyOldPresent()
@@ -129,7 +133,7 @@ class JSRunner(
 
 	fun shutdown() {
 		jsBox.close()
-		torProxy.shutdown()
+//		torProxy.shutdown()
 		executor.shutdown()
 	}
 
